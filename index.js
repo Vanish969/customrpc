@@ -34,8 +34,8 @@ function L(){
 
   const streamBad=Number(t.type)===1&&!!t.url&&!STREAM_RE.test(t.url);
   const streamHelp=streamBad
-    ?ce(s.ReactNative.Text,{style:{color:"red"}},"Twitch o YouTube link lang (hal. https://twitch.tv/pangalan)")
-    :"Para sa Streaming type (1) lang. Twitch o YouTube link";
+    ?ce(s.ReactNative.Text,{style:{color:"red"}},"Twitch or YouTube links only (e.g. https://twitch.tv/yourname)")
+    :"Streaming type (1) only. Twitch or YouTube link";
   const btnHelp=function(k){
     return t.buttons?.[k]?.label&&!t.buttons?.[k]?.url
       ?ce(s.ReactNative.Text,{style:{color:"red"}},"Required if button label is set")
@@ -50,7 +50,7 @@ function L(){
         ce(m,{label:"Auto Start",subLabel:"Start the rich presence feature whenever Revenge gets launched",value:n.autoStart??!1,onValueChange:function(a){return n.autoStart=a}})
       ),
 
-      ce(P,{style:{backgroundColor:"#5865F2",padding:12,borderRadius:8,alignItems:"center",marginBottom:16},onPress:function(){r.logger.log("[RPC] Manual update");d.onUnload();d.onLoad()}},
+      ce(P,{style:{backgroundColor:"#5865F2",padding:12,borderRadius:8,alignItems:"center",marginBottom:16},onPress:function(){r.logger.log("[RPC] Manual update");const prof=n.selections?.[n.selected];if(prof)R(prof).catch(function(e){return r.logger.error("[Rich Presence] Send failed:",e)})}},
         ce(o,{style:{color:"white"}},"Update Presence")
       ),
 
@@ -60,11 +60,11 @@ function L(){
         ce(l,{title:"Activity Type (0-5)",placeholder:"0",value:String(t.type??0),onChange:function(a){return t.type=Number(a)},keyboardType:"numeric",helpText:"0 Playing, 1 Streaming, 2 Listening, 3 Watching, 5 Competing"}),
         ce(l,{title:"Stream URL",placeholder:"https://twitch.tv/yourname",value:t.url,disabled:Number(t.type)!==1,onChange:function(a){return t.url=a},helpText:streamHelp}),
         ce(l,{title:"Details",placeholder:"Competitive",value:t.details,onChange:function(a){return t.details=a}}),
-        ce(l,{title:"Details URL",placeholder:"https://example.com",value:t.details_url,disabled:!t.details,onChange:function(a){return t.details_url=a},helpText:"Optional. Link kapag pinindot ang details"}),
+        ce(l,{title:"Details URL",placeholder:"https://example.com",value:t.details_url,disabled:!t.details,onChange:function(a){return t.details_url=a},helpText:"Optional. Link opened when the details line is tapped"}),
         ce(l,{title:"State",placeholder:"Playing Solo",value:t.state,onChange:function(a){return t.state=a}}),
-        ce(l,{title:"State URL",placeholder:"https://example.com",value:t.state_url,disabled:!t.state,onChange:function(a){return t.state_url=a},helpText:"Optional. Link kapag pinindot ang state"}),
+        ce(l,{title:"State URL",placeholder:"https://example.com",value:t.state_url,disabled:!t.state,onChange:function(a){return t.state_url=a},helpText:"Optional. Link opened when the state line is tapped"}),
         ce(l,{title:"Party Size",placeholder:"1",value:String(t.partySize??""),onChange:function(a){return t.partySize=Number(a)},keyboardType:"numeric"}),
-        ce(l,{title:"Party Max Size",placeholder:"4",value:String(t.partyMaxSize??""),onChange:function(a){return t.partyMaxSize=Number(a)},keyboardType:"numeric",helpText:"Kailangan pareho ang size at max para lumabas"})
+        ce(l,{title:"Party Max Size",placeholder:"4",value:String(t.partyMaxSize??""),onChange:function(a){return t.partyMaxSize=Number(a)},keyboardType:"numeric",helpText:"Both size and max are required for the party to show"})
       ),
 
       ce(c,{title:"Images"},
@@ -114,9 +114,9 @@ if(!i.storage.selected||typeof i.storage.selected!="string"){
 
 async function y(e,t){
   if(!t)return;
-  if(t.startsWith("http://")||t.startsWith("https://")||t.startsWith("mp:"))return t;
+  if(t.startsWith("mp:"))return t;
   let a=[];
-  try{a=b.getAssetIds(e,[t])}catch{}
+  if(!(t.startsWith("http://")||t.startsWith("https://")))try{a=b.getAssetIds(e,[t])}catch{}
   if(!a?.length)try{a=await b.fetchAssetIds(e,[t])}catch{}
   return a?.[0]??t;
 }
